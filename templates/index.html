@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin Disease Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">SkinAI</div>
+        <div class="menu">
+            <a href="/">Home</a>
+            <a href="/diagnostic">Diagnostic</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Skin Disease Detection using AI</h1>
+            <p>
+                Upload a skin image and let artificial intelligence help
+                detect possible skin diseases quickly and accurately.
+            </p>
+
+            <a href="/diagnostic" class="btn">
+                Make Diagnostic
+            </a>
+        </div>
+
+        <div class="hero-image">
+            <img src="{{ url_for('static', filename='images/hero_skin.png') }}" alt="Skin AI">
+        </div>
+    </section>
+
+</body>
+</html>

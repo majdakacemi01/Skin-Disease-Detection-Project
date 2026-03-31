@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="diagnostic-container">
+        <h1>Upload Skin Image</h1>
+
+        <input type="file" id="fileInput" accept="image/*">
+
+        <br><br>
+
+        <img id="preview" style="display:none; width:300px; border-radius:10px;">
+
+        <br><br>
+
+        <button id="analyzeBtn">Analyze Image</button>
+
+        <div id="results"></div>
+    </div>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const analyzeBtn = document.getElementById("analyzeBtn");
+const resultsDiv = document.getElementById("results");
+
+// preview selected image
+fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+
+    if(file){
+        const reader = new FileReader();
+
+        reader.onload = function(e){
+            preview.src = e.target.result;
+            preview.style.display = "block";
+        }
+
+        reader.readAsDataURL(file);
+    }
+});
+
+// send image to Flask
+analyzeBtn.addEventListener("click", async () => {
+    const file = fileInput.files[0];
+
+    if(!file){
+        alert("Please select an image first");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    resultsDiv.innerHTML = "<p>Analyzing...</p>";
+
+    try{
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if(data.error){
+            resultsDiv.innerHTML = `<p>${data.error}</p>`;
+            return;
+        }
+
+        resultsDiv.innerHTML = "<h3>Top 3 Predictions</h3>";
+
+        data.top3.forEach(item => {
+            resultsDiv.innerHTML += `
+                <p>${item.label} - ${(item.confidence * 100).toFixed(2)}%</p>
+            `;
+        });
+
+    } catch(error){
+        resultsDiv.innerHTML = "<p>Error during prediction</p>";
+        console.error(error);
+    }
+});
+</script>
+
+</body>
+</html>
